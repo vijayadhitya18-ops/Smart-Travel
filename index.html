@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Trip Tracker</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Firebase App (the core Firebase SDK) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<!-- Firebase Realtime Database -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body class="bg-gradient-to-r from-blue-100 to-blue-200 font-sans scroll-smooth">
+
+<!-- Hero Section -->
+<section class="bg-blue-600 text-white py-20">
+  <div class="container mx-auto text-center">
+    <h1 class="text-4xl md:text-6xl font-bold mb-4 animate-fade-in">Smart Trip Tracker</h1>
+    <p class="text-xl md:text-2xl mb-6 animate-fade-in-delay">Capture, Explore, and Plan Your Trips Seamlessly</p>
+    <button class="hero-start-btn bg-white text-blue-600 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition transform hover:scale-105">
+      Start Your Journey
+    </button>
+  </div>
+</section>
+
+<!-- Total Trips Counter -->
+<section class="py-8 bg-blue-100">
+  <div class="container mx-auto text-center">
+    <h2 class="text-3xl font-bold mb-2 animate-fade-in">Total Trips Recorded</h2>
+    <p id="totalTrips" class="text-5xl font-extrabold text-blue-600 animate-fade-in-delay">0</p>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-16">
+  <div class="container mx-auto">
+    <h2 class="text-3xl font-bold text-center mb-12 animate-fade-in">Features</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-white shadow-lg p-6 rounded-lg hover:scale-105 transform transition duration-300 animate-fade-in flex items-start gap-4">
+        <span class="text-blue-600 text-3xl">📍</span>
+        <div>
+          <h3 class="font-semibold text-xl mb-2">GPS + Sensors + ML</h3>
+          <p>Automatically capture origin, destination, mode, and companions.</p>
+        </div>
+      </div>
+      <div class="bg-white shadow-lg p-6 rounded-lg hover:scale-105 transform transition duration-300 animate-fade-in-delay flex items-start gap-4">
+        <span class="text-blue-600 text-3xl">✏️</span>
+        <div>
+          <h3 class="font-semibold text-xl mb-2">Manual Nudges</h3>
+          <p>Users can correct or add trip details for accuracy.</p>
+        </div>
+      </div>
+      <div class="bg-white shadow-lg p-6 rounded-lg hover:scale-105 transform transition duration-300 animate-fade-in-delay-2 flex items-start gap-4">
+        <span class="text-blue-600 text-3xl">🔄</span>
+        <div>
+          <h3 class="font-semibold text-xl mb-2">Hybrid Data Collection</h3>
+          <p>Combines automatic detection + user confirmation to create reliable trip chains.</p>
+        </div>
+      </div>
+      <div class="bg-white shadow-lg p-6 rounded-lg hover:scale-105 transform transition duration-300 animate-fade-in-delay-3 flex items-start gap-4">
+        <span class="text-blue-600 text-3xl">📊</span>
+        <div>
+          <h3 class="font-semibold text-xl mb-2">Analytics Dashboard</h3>
+          <p>Interactive visualizations: OD matrices, peak-hour flows, mobility patterns.</p>
+        </div>
+      </div>
+      <div class="bg-white shadow-lg p-6 rounded-lg hover:scale-105 transform transition duration-300 animate-fade-in-delay-4 flex items-start gap-4">
+        <span class="text-blue-600 text-3xl">🔒</span>
+        <div>
+          <h3 class="font-semibold text-xl mb-2">Privacy-First Design</h3>
+          <p>User consent, encryption, anonymity for ethical and secure usage.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trip Input Form -->
+<section class="py-16 bg-gray-100">
+  <div class="container mx-auto max-w-3xl px-4">
+    <h2 class="text-3xl font-bold text-center mb-8 animate-fade-in">Add a Trip</h2>
+    <form id="tripForm" class="bg-gradient-to-r from-white to-blue-50 p-6 rounded-2xl shadow-lg transform transition duration-300 hover:-translate-y-2 hover:shadow-2xl animate-fade-inUp space-y-4">
+      <div>
+        <label class="block font-semibold">Origin</label>
+        <input type="text" id="origin" class="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:scale-105 transition transform" placeholder="Enter origin" required>
+      </div>
+      <div>
+        <label class="block font-semibold">Destination</label>
+        <input type="text" id="destination" class="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:scale-105 transition transform" placeholder="Enter destination" required>
+      </div>
+      <div>
+        <label class="block font-semibold">Mode of Transport</label>
+        <select id="mode" class="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:scale-105 transition transform">
+          <option>Car</option>
+          <option>Bus</option>
+          <option>Train</option>
+          <option>Bicycle</option>
+          <option>Walk</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-semibold">Companions</label>
+        <input type="text" id="companions" class="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:scale-105 transition transform" placeholder="Enter companions">
+      </div>
+      <div>
+        <label class="block font-semibold">Date & Time</label>
+        <input type="datetime-local" id="datetime" class="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:scale-105 transition transform" required>
+      </div>
+      <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 hover:scale-105 transition transform font-semibold">Add Trip</button>
+    </form>
+  </div>
+</section>
+
+<!-- Trip Logs -->
+<section class="py-16">
+  <div class="container mx-auto max-w-5xl">
+    <h2 class="text-3xl font-bold text-center mb-8 animate-fade-in">Trip Logs</h2>
+    <div id="tripLogs" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+  </div>
+</section>
+
+<!-- Analytics Dashboard -->
+<section class="py-16 bg-gray-100">
+  <div class="container mx-auto max-w-5xl">
+    <h2 class="text-3xl font-bold text-center mb-12 animate-fade-in">Analytics Dashboard</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="bg-white p-4 rounded shadow animate-fade-in w-full overflow-x-auto">
+        <canvas id="odMatrixChart" class="w-full" style="max-width:100%; height:16rem;"></canvas>
+      </div>
+      <div class="bg-white p-4 rounded shadow animate-fade-in-delay w-full overflow-x-auto">
+        <canvas id="peakFlowChart" class="w-full" style="max-width:100%; height:16rem;"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trip Map Section -->
+<section class="py-16 bg-gray-200">
+  <div class="container mx-auto max-w-5xl">
+    <h2 class="text-3xl font-bold text-center mb-8 animate-fade-in">Trip Map</h2>
+    <div id="map" class="w-full h-96 rounded-lg shadow-lg"></div>
+  </div>
+</section>
+
+<!-- Clear All Trips Floating Button -->
+<button id="clearTrips" 
+        class="fixed bottom-8 left-8 bg-red-600 text-white p-5 rounded-full shadow-lg hover:bg-red-700 hover:scale-110 transition transform text-2xl" 
+        title="Clear All Trips">
+  🗑️
+</button>
+
+
+<!-- Footer -->
+<footer class="bg-blue-600 text-white py-8 mt-16">
+  <div class="container mx-auto text-center">
+    <p>Team Smart Trip Tracker | Coming Soon as Mobile App</p>
+    <p>Contact: smarttrip@example.com</p>
+  </div>
+</footer>
+
+<!-- Floating Add Trip Button -->
+<button id="fab" class="fab-pulse">
+  +
+</button>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom fade-in animations */
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease forwards;
+  }
+
+  .animate-fade-in-delay {
+    animation: fadeIn 0.6s ease 0.2s forwards;
+  }
+
+  .animate-fade-in-delay-2 {
+    animation: fadeIn 0.6s ease 0.4s forwards;
+  }
+
+  .animate-fade-in-delay-3 {
+    animation: fadeIn 0.6s ease 0.6s forwards;
+  }
+
+  .animate-fade-in-delay-4 {
+    animation: fadeIn 0.6s ease 0.8s forwards;
+  }
+
+  .animate-fade-inUp {
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .fab-pulse {
+    animation: pulseShadow 2s infinite;
+  }
+
+}
+/* FAB pulse animation */
+.fab-pulse {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.875rem; /* 3xl */
+  font-weight: bold;
+  color: #2563EB; /* blue-600 */
+  background-color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  z-index: 1000;
+}
+
+.fab-pulse:hover {
+  transform: scale(1.15);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Pulse animation */
+@keyframes pulseShadow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+  }
+}
+
+.fab-pulse::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  animation: pulseShadow 2s infinite;
+}
+
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseShadow {
+  0%, 100% { box-shadow: 0 4px 12px rgba(59,130,246,0.5); }
+  50% { box-shadow: 0 6px 20px rgba(59,130,246,0.7); }
+}
